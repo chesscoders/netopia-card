@@ -72,7 +72,7 @@ const netopia = new Netopia({ apiKey: process.env.NETOPIA_API_KEY, sandbox: fals
 
 **Note on the OpenAPI spec**: NETOPIA's [OpenAPI spec](https://secure.sandbox.netopia-payments.com/spec) lists `billing.phone` under `Address.required`, but the API accepts the key being absent: it answers 200 with `error.code 101` and a `payment.paymentURL`, and the hosted page asks the customer for the number (empty field, placeholder `07xxxxxxxx`). Verified on sandbox. A strict contract check against the spec (`prism --errors`) will therefore flag a missing phone as invalid - that is a known spec/API divergence, not a bug in this library.
 
-## Quick Start
+## Usage
 
 First, import the library into your project:
 

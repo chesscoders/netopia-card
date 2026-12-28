@@ -3,31 +3,40 @@
 All notable changes to this project are documented in this file. Releases before 2.2.0 are only
 recorded in the [commit history](https://github.com/chesscoders/netopia-card/commits/main).
 
-## [4.0.0] - 2026-12-28
+## 4.0.1 - 2026-12-28
+
+### Breaking changes
+
+- Node 22 or newer is required.
+
+## 4.0.0 - 2026-12-28
 
 The package is written in TypeScript. Its named exports are the same.
 
-### Changed
+### Breaking changes
 
-- **Breaking**: the published files are in `dist/`, so deep imports such as
+- The published files are in `dist/`, so deep imports such as
   `netopia-card/constants` no longer resolve. Import from `netopia-card`.
-- **Breaking**: a default import compiled by Babel, webpack or TypeScript
+- A default import compiled by Babel, webpack or TypeScript
   (`import netopia from 'netopia-card'`) is now `undefined`. Use the named imports the README
   shows: `import { Netopia } from 'netopia-card'`.
-- **Breaking**: `setProductsData` sends `price` and `vat` as numbers and rejects what is not one.
+- `setProductsData` sends `price` and `vat` as numbers and rejects what is not one.
   `NaN` and `Infinity` used to reach NETOPIA as `null`, and a price from a form as a string.
-- **Breaking**: `expYear` must have four digits. 203 and 20300 used to be sent.
-- **Breaking**: `startPayment`, `verifyAuth` and `refund` reject with `Invalid response from NETOPIA`
+- `expYear` must have four digits. 203 and 20300 used to be sent.
+- `startPayment`, `verifyAuth` and `refund` reject with `Invalid response from NETOPIA`
   when a 200 answer is not JSON, such as a maintenance page. They used to resolve with its text. The
   payment may still exist, so reconcile it as you would a timeout.
-- **Breaking**: the `timeout` option must be a number. `NaN` and `null` used to mean no timeout.
-- A numeric `orderID`, `clientID` or `billing.phone` is sent as a string, as the spec declares it.
-- **Breaking** (types only): `startPayment`, `verifyAuth` and `refund` resolve with typed responses
+- The `timeout` option must be a number. `NaN` and `null` used to mean no timeout.
+- Types only: `startPayment`, `verifyAuth` and `refund` resolve with typed responses
   instead of `any`. `payment.paymentURL` and `customerAction` are optional, since NETOPIA sends
   them only with `error.code` `'101'` and `'100'`.
-- **Breaking** (types only): `Attributes` values and `req.body` are `unknown` instead of `any`,
+- Types only: `Attributes` values and `req.body` are `unknown` instead of `any`,
   and `Request` and `Response` are the Node.js types, so `Request` no longer declares `query` and
   `params`.
+
+### Changed
+
+- A numeric `orderID`, `clientID` or `billing.phone` is sent as a string, as the spec declares it.
 
 ### Added
 
