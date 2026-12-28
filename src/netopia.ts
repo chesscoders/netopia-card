@@ -8,6 +8,8 @@ import type { NotifyRequest } from './notification-types';
 import type { Order, OrderData, ProductData } from './order-types';
 import type { PaymentData, PaymentOptionsData, PaymentRequest } from './payment-types';
 import { pick } from './pick';
+import type { ErrorBody } from './request-failure';
+import { RequestFailure } from './request-failure';
 import type { RefundData, StartRequest, VerifyAuthData } from './request-types';
 import type { OperationResponse, StartResponse } from './response-types';
 import { validateField } from './validate-field';
@@ -29,8 +31,6 @@ export type NetopiaOptions = {
   language?: string;
   sandbox?: boolean;
 };
-
-type ErrorBody = { message?: string; error?: { code?: string; message?: string } };
 
 function toNumber(value: unknown, name: string): number {
   const number = typeof value === 'boolean' || String(value).trim() === '' ? NaN : Number(value);
@@ -153,7 +153,7 @@ export class Netopia {
     if (!Number.isInteger(expMonth) || expMonth < 1 || expMonth > 12) {
       throw new Error('Invalid Expiration month');
     }
-    if (!Number.isInteger(expYear) || expYear < 100) {
+    if (!Number.isInteger(expYear) || expYear < 1000 || expYear > 9999) {
       throw new Error('Invalid Expiration year');
     }
 
@@ -364,12 +364,18 @@ export class Netopia {
           category: product.category || 'No Category',
           code: product.code || 'No Code',
           name: product.name || 'Unnamed Product',
-          price: product.price || 0,
-          vat: product.vat || 0,
+          price: toNumber(product.price || 0, 'Product price'),
+          vat: toNumber(product.vat || 0, 'Product VAT'),
         };
       }
 
-      return { ...pick(product, ['name', 'code', 'category', 'price', 'vat']) };
+      return {
+        name: product.name,
+        code: product.code,
+        category: product.category,
+        price: toNumber(product.price, 'Product price'),
+        vat: toNumber(product.vat, 'Product VAT'),
+      };
     });
   }
 
@@ -393,6 +399,7 @@ export class Netopia {
       return response.data;
     } catch (failure) {
       const error = failure as AxiosError<ErrorBody>;
+      const cause = new RequestFailure(error);
 
       if (error.response) {
         const { data, status, statusText } = error.response;
@@ -403,7 +410,7 @@ export class Netopia {
               statusText ||
               `Request failed with status ${status}`
           ),
-          { status: status, code: data?.error?.code, cause: error }
+          { status: status, code: data?.error?.code, cause: cause }
         );
       } else if (error.request) {
         // A timeout may mean the payment was created and needs reconciling; a
@@ -411,10 +418,10 @@ export class Netopia {
         const timedOut = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';
         throw Object.assign(new Error(timedOut ? 'Request timed out' : 'No response received'), {
           code: error.code,
-          cause: error,
+          cause: cause,
         });
       } else {
-        throw Object.assign(new Error(error.message), { cause: error });
+        throw Object.assign(new Error(error.message), { cause: cause });
       }
     }
   }

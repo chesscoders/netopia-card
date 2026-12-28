@@ -32,6 +32,17 @@ describe('refund', () => {
     expect(axios.mock.calls[0][0].url).toBe('https://secure.mobilpay.ro/pay/operation/credit');
   });
 
+  test('passes on why the gateway refused', async () => {
+    const response = { status: 400, data: { error: { code: '99', message: 'Not paid' } } };
+    axios.mockRejectedValue(Object.assign(new Error('Request failed'), { response }));
+
+    await expect(netopia().refund({ ntpID: '1309088', amount: 1 })).rejects.toMatchObject({
+      message: 'Not paid',
+      status: 400,
+      code: '99',
+    });
+  });
+
   test('sends an amount given as a string as a number', async () => {
     await netopia().refund({ ntpID: '1309088', amount: '12.50' });
 

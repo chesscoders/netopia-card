@@ -110,6 +110,24 @@ describe('rawTextBodyParser', () => {
     });
   });
 
+  test('reads a body without a content type, and an empty one', async () => {
+    const untyped = await post({ body: NOTIFICATION });
+    const empty = await post({ contentType: 'application/json', body: '' });
+
+    expect(untyped.calls[0].body).toBe(NOTIFICATION);
+    expect(empty.calls[0]).toMatchObject({ error: undefined, body: '', rawBody: Buffer.alloc(0) });
+  });
+
+  test('accepts a body of exactly 1 MB', async () => {
+    const { status, calls } = await post({
+      contentType: 'text/plain',
+      body: 'x'.repeat(1024 * 1024),
+    });
+
+    expect(status).toContain('200');
+    expect(calls[0].rawBody).toHaveLength(1024 * 1024);
+  });
+
   test('leaves other content types to the next middleware', async () => {
     const { calls } = await post({
       contentType: 'application/x-www-form-urlencoded',

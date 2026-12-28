@@ -79,6 +79,8 @@ describe('payment.instrument', () => {
     ['month 13', { expMonth: 13 }, 'Invalid Expiration month'],
     ['month 0', { expMonth: 0 }, 'Invalid Expiration month'],
     ['a two-digit year', { expYear: '30' }, 'Invalid Expiration year'],
+    ['a three-digit year', { expYear: 203 }, 'Invalid Expiration year'],
+    ['a five-digit year', { expYear: '20300' }, 'Invalid Expiration year'],
     ['a five-digit secret code', { secretCode: '12345' }, 'Invalid Secret code'],
   ])('rejects %s instead of sending it next to the card number', (_name, patch, message) => {
     expect(() => stub().setPaymentData({ ...CARD, ...patch })).toThrow(message);
@@ -227,6 +229,16 @@ describe('Card data', () => {
     // Assert
     expect(netopia.payment.instrument.account).toBe('4111111111111111');
     expect(netopia.payment.instrument.secretCode).toBe('123');
+  });
+
+  test('keeps the leading zero of a secret code', () => {
+    const netopia = stub();
+
+    netopia.setPaymentData({ ...CARD, secretCode: '012' });
+
+    expect(netopia.payment.instrument.secretCode).toBe('012');
+    // As a number the zero is already gone: better refused than sent as 12.
+    expect(() => netopia.setPaymentData({ ...CARD, secretCode: 12 })).toThrow('Secret code');
   });
 });
 

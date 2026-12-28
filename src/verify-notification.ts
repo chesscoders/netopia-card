@@ -100,6 +100,10 @@ export function verifyNotification(params: VerifyNotificationParams): NotifyRequ
   if (!publicKey) {
     throw new Error('Public key is required');
   }
+  // Rejected here, because it would skip the age check below: `age > NaN` is false.
+  if (maxAgeSeconds != null && Number.isNaN(Number(maxAgeSeconds))) {
+    throw new Error('Invalid maxAgeSeconds');
+  }
 
   const segments = String(token).split('.');
 

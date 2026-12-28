@@ -14,6 +14,9 @@ The package is written in TypeScript. What it exports and what it sends to NETOP
 - **Breaking**: a default import compiled by Babel, webpack or TypeScript
   (`import netopia from 'netopia-card'`) is now `undefined`. Use the named imports the README
   shows: `import { Netopia } from 'netopia-card'`.
+- **Breaking**: `setProductsData` sends `price` and `vat` as numbers and rejects what is not one.
+  `NaN` and `Infinity` used to reach NETOPIA as `null`, and a price from a form as a string.
+- **Breaking**: `expYear` must have four digits. 203 and 20300 used to be sent.
 - **Breaking** (types only): `startPayment`, `verifyAuth` and `refund` resolve with typed responses
   instead of `any`. `payment.paymentURL` and `customerAction` are optional, since NETOPIA sends
   them only with `error.code` `'101'` and `'100'`.
@@ -32,6 +35,17 @@ The package is written in TypeScript. What it exports and what it sends to NETOP
 - `rawTextBodyParser`, `captureRawBody` and `netopia.verifyNotification` accept an Express request.
   Their types declared every header as a single string, so the request `@types/express` describes
   was a compile error.
+- `setProductsData` reads products that are class instances with getters, instead of sending `{}`.
+
+### Security
+
+- A failed request no longer carries the card number, the security code and the API key. Since 3.0.0
+  the error held the axios error as `cause`, request included, so logging the error of a failed
+  `startPayment` logged them too. `cause` now holds `name`, `message`, `code` and the `response`
+  (`status`, `statusText`, `data`); `cause.config` and `cause.request` are gone.
+- `verifyNotification` rejects a `maxAgeSeconds` that is not a number. `NaN`, what
+  `Number(process.env.MISSING)` gives, switched the age check off without a sign.
+- `axios` is required at `^1.22.0`, the first release without GHSA-26pv-57r2-4g6r.
 
 ## [3.1.0] - 2026-11-09
 
