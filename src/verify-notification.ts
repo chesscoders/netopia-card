@@ -1,9 +1,19 @@
-const crypto = require('crypto');
+// Not 'node:crypto': frontends import collectBrowserInfo, and webpack cannot resolve the prefix.
+import crypto from 'crypto';
+import type { NotifyRequest } from './notification-types';
 
 const ISSUER = 'NETOPIA Payments';
-const SIGNATURE_ALGORITHMS = { RS256: 'RSA-SHA256', RS512: 'RSA-SHA512' };
+const SIGNATURE_ALGORITHMS: Record<string, string> = { RS256: 'RSA-SHA256', RS512: 'RSA-SHA512' };
 
-function decodeSegment(segment) {
+export type VerifyNotificationParams = {
+  token: string; // The `Verification-token` header.
+  rawBody: Buffer | string; // The request body exactly as received.
+  posSignature: string; // The POS signature the notification must be for.
+  publicKey: string; // The account public key or certificate, PEM encoded.
+  maxAgeSeconds?: number; // Reject a token issued longer ago than this, when it carries `iat`.
+};
+
+function decodeSegment(segment: string): Record<string, unknown> {
   let decoded;
 
   try {
@@ -19,11 +29,11 @@ function decodeSegment(segment) {
   return decoded;
 }
 
-function toPublicKey(publicKey) {
+function toPublicKey(publicKey: string): crypto.KeyObject {
   // Environment variables carry the PEM with escaped newlines. createPublicKey reads
   // both a public key and an X.509 certificate, which is what NETOPIA hands out.
   const pem = String(publicKey).replace(/\\n/g, '\n');
-  let key;
+  let key: crypto.KeyObject;
 
   try {
     key = crypto.createPublicKey(pem);
@@ -40,7 +50,7 @@ function toPublicKey(publicKey) {
   return key;
 }
 
-function toTimestamp(value, name) {
+function toTimestamp(value: unknown, name: string): number | undefined {
   if (value == null) {
     return undefined;
   }
@@ -69,16 +79,14 @@ function toTimestamp(value, name) {
  * has to be idempotent. `maxAgeSeconds` additionally bounds how old a token may be,
  * for tokens that carry `iat`.
  *
- * @param {Object} params
- * @param {string} params.token The `Verification-token` header.
- * @param {Buffer|string} params.rawBody The request body exactly as received.
- * @param {string} params.posSignature The POS signature the notification must be for.
- * @param {string} params.publicKey The account public key or certificate, PEM encoded.
- * @param {number} [params.maxAgeSeconds] Reject a token issued longer ago than this.
- * @returns {{ order: Object, payment: Object }} The verified notification.
- * @throws {Error} If anything about the notification cannot be trusted.
+ * @returns The verified notification.
+ * @throws If anything about the notification cannot be trusted.
  */
-function verifyNotification({ token, rawBody, posSignature, publicKey, maxAgeSeconds } = {}) {
+export function verifyNotification(params: VerifyNotificationParams): NotifyRequest {
+  // JavaScript callers can leave out anything, the argument included.
+  const { token, rawBody, posSignature, publicKey, maxAgeSeconds } =
+    params ?? ({} as VerifyNotificationParams);
+
   if (!token) {
     throw new Error('Verification token is required');
   }
@@ -134,7 +142,7 @@ function verifyNotification({ token, rawBody, posSignature, publicKey, maxAgeSec
   }
 
   // aud is a list in JWT, and one NETOPIA account can hold several POS signatures.
-  const audiences = [].concat(claims.aud ?? []).filter(Boolean);
+  const audiences = ([] as unknown[]).concat(claims.aud ?? []).filter(Boolean);
 
   if (audiences.length === 0) {
     throw new Error('Verification token has no audience');
@@ -163,5 +171,3 @@ function verifyNotification({ token, rawBody, posSignature, publicKey, maxAgeSec
 
   return notification;
 }
-
-module.exports = verifyNotification;

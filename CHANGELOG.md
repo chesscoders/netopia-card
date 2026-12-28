@@ -3,6 +3,36 @@
 All notable changes to this project are documented in this file. Releases before 2.2.0 are only
 recorded in the [commit history](https://github.com/chesscoders/netopia-card/commits/main).
 
+## [Unreleased]
+
+The package is written in TypeScript. What it exports and what it sends to NETOPIA are unchanged.
+
+### Changed
+
+- **Breaking**: the published files are in `dist/`, so deep imports such as
+  `netopia-card/constants` no longer resolve. Import from `netopia-card`.
+- **Breaking**: a default import compiled by Babel, webpack or TypeScript
+  (`import netopia from 'netopia-card'`) is now `undefined`. Use the named imports the README
+  shows: `import { Netopia } from 'netopia-card'`.
+- **Breaking** (types only): `startPayment`, `verifyAuth` and `refund` resolve with typed responses
+  instead of `any`. `payment.paymentURL` and `customerAction` are optional, since NETOPIA sends
+  them only with `error.code` `'101'` and `'100'`.
+- **Breaking** (types only): `Attributes` values and `req.body` are `unknown` instead of `any`,
+  and `Request` and `Response` are the Node.js types, so `Request` no longer declares `query` and
+  `params`.
+
+### Added
+
+- Types for the responses (`StartResponse`, `OperationResponse`, `ResponsePayment`,
+  `ResponseError`, `CustomerAction`) and for the arguments that had no name (`NetopiaOptions`,
+  `RefundData`, `VerifyNotificationParams`).
+
+### Fixed
+
+- `rawTextBodyParser`, `captureRawBody` and `netopia.verifyNotification` accept an Express request.
+  Their types declared every header as a single string, so the request `@types/express` describes
+  was a compile error.
+
 ## [3.1.0] - 2026-11-09
 
 ### Added

@@ -5,7 +5,7 @@
  * The API spec only documents 3, 5, 12 and 15; the full set is the one NETOPIA
  * uses in its own SDKs.
  */
-const PaymentStatus = Object.freeze({
+export const PaymentStatus = Object.freeze({
   NEW: 1,
   OPENED: 2,
   PAID: 3,
@@ -34,7 +34,10 @@ const PaymentStatus = Object.freeze({
 /**
  * The money is in: deliver the goods.
  */
-const SETTLED_PAYMENT_STATUSES = Object.freeze([PaymentStatus.PAID, PaymentStatus.CONFIRMED]);
+export const SETTLED_PAYMENT_STATUSES: readonly number[] = Object.freeze([
+  PaymentStatus.PAID,
+  PaymentStatus.CONFIRMED,
+]);
 
 /**
  * Failed attempts: this attempt will not be paid.
@@ -49,7 +52,7 @@ const SETTLED_PAYMENT_STATUSES = Object.freeze([PaymentStatus.PAID, PaymentStatu
  * reviewing", so a merchant who prefers to hold such an order rather than reject it
  * should check for `PaymentStatus.FRAUD` before calling `resolvePaymentAction`.
  */
-const FINAL_FAILURE_STATUSES = Object.freeze([
+export const FINAL_FAILURE_STATUSES: readonly number[] = Object.freeze([
   PaymentStatus.CANCELED,
   PaymentStatus.ERROR,
   PaymentStatus.DECLINED,
@@ -61,15 +64,8 @@ const FINAL_FAILURE_STATUSES = Object.freeze([
 /**
  * Money taken back after it settled: a delivered order needs a human.
  */
-const CHARGEBACK_STATUSES = Object.freeze([
+export const CHARGEBACK_STATUSES: readonly number[] = Object.freeze([
   PaymentStatus.CHARGEBACK_INIT,
   PaymentStatus.CHARGEBACK_ACCEPT,
   PaymentStatus.CHARGEBACK_REPRESENTMENT,
 ]);
-
-module.exports = {
-  CHARGEBACK_STATUSES,
-  FINAL_FAILURE_STATUSES,
-  PaymentStatus,
-  SETTLED_PAYMENT_STATUSES,
-};

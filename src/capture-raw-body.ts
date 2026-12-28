@@ -1,3 +1,5 @@
+import type { Request, Response } from './http-types';
+
 /**
  * Keeps the body bytes on `req.rawBody`, for `verifyNotification`.
  *
@@ -12,12 +14,10 @@
  * On the notification route alone, `rawTextBodyParser` does the same job without a
  * parsed body.
  *
- * @param {Request} req - The Express request object.
- * @param {Response} _res - The Express response object.
- * @param {Buffer} buffer - The raw request body.
+ * @param req - The Express request object.
+ * @param _res - The Express response object.
+ * @param buffer - The raw request body.
  */
-function captureRawBody(req, _res, buffer) {
+export function captureRawBody(req: Request, _res: Response, buffer: Buffer): void {
   req.rawBody = buffer;
 }
-
-module.exports = captureRawBody;

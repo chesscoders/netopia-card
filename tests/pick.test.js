@@ -1,4 +1,4 @@
-const pick = require('../src/pick');
+const { pick } = require('../dist/pick');
 
 describe('pick', () => {
   it('should return an object with the specified fields from the input object', () => {

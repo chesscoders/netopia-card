@@ -1,8 +1,19 @@
-const {
+import {
   CHARGEBACK_STATUSES,
   FINAL_FAILURE_STATUSES,
   SETTLED_PAYMENT_STATUSES,
-} = require('./payment-status');
+} from './payment-status';
+
+/**
+ * What to do with an order that is waiting for a card payment.
+ */
+export type PaymentAction =
+  | 'unreadable'
+  | 'approve'
+  | 'chargeback'
+  | 'reject'
+  | 'expire'
+  | 'pending';
 
 /**
  * Decides what to do with an order that is waiting for a card payment, from the
@@ -19,13 +30,15 @@ const {
  * - `expire`: still open, but it ran out of time on your side.
  * - `pending`: still open, keep waiting.
  *
- * @param {number|string} paymentStatus The `payment.status` NETOPIA returned. A status
+ * @param paymentStatus The `payment.status` NETOPIA returned. A status
  *   read back from storage as a string is accepted.
- * @param {Object} [options]
- * @param {boolean} [options.expired] Whether the order ran out of time to be paid.
- * @returns {'unreadable'|'approve'|'chargeback'|'reject'|'expire'|'pending'} The action.
+ * @param options.expired Whether the order ran out of time to be paid.
+ * @returns The action.
  */
-function resolvePaymentAction(paymentStatus, { expired = false } = {}) {
+export function resolvePaymentAction(
+  paymentStatus: number | string,
+  { expired = false }: { expired?: boolean } = {}
+): PaymentAction {
   // A status out of a database column or a JSON body can arrive as a string, and
   // Array#includes compares with strict equality.
   const status = Number(paymentStatus);
@@ -48,5 +61,3 @@ function resolvePaymentAction(paymentStatus, { expired = false } = {}) {
 
   return expired ? 'expire' : 'pending';
 }
-
-module.exports = resolvePaymentAction;
