@@ -3,6 +3,15 @@
 All notable changes to this project are documented in this file. Releases before 2.2.0 are only
 recorded in the [commit history](https://github.com/chesscoders/netopia-card/commits/master).
 
+## [Unreleased]
+
+### Security
+
+- A failed request no longer carries the card number, the security code and the API key. Since 3.0.0
+  the error held the axios error as `cause`, request included, so logging the error of a failed
+  `startPayment` logged them too. `cause` now holds `name`, `message`, `code` and the `response`
+  (`status`, `statusText`, `data`); `cause.config` and `cause.request` are gone.
+
 ## [3.1.0] - 2026-11-09
 
 ### Added

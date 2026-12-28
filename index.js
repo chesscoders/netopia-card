@@ -7,7 +7,13 @@ const {
   PaymentStatus,
   SETTLED_PAYMENT_STATUSES,
 } = require('./constants');
-const { pick, resolvePaymentAction, validateField, verifyNotification } = require('./functions');
+const {
+  pick,
+  RequestFailure,
+  resolvePaymentAction,
+  validateField,
+  verifyNotification,
+} = require('./functions');
 const { captureRawBody, rawTextBodyParser } = require('./middlewares');
 
 function collectBrowserInfo(navigator, window) {
@@ -353,6 +359,8 @@ class Netopia {
 
       return response.data;
     } catch (error) {
+      const cause = new RequestFailure(error);
+
       if (error.response) {
         const { data, status, statusText } = error.response;
         throw Object.assign(
@@ -362,7 +370,7 @@ class Netopia {
               statusText ||
               `Request failed with status ${status}`
           ),
-          { status: status, code: data?.error?.code, cause: error }
+          { status: status, code: data?.error?.code, cause: cause }
         );
       } else if (error.request) {
         // A timeout may mean the payment was created and needs reconciling; a
@@ -370,10 +378,10 @@ class Netopia {
         const timedOut = error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT';
         throw Object.assign(new Error(timedOut ? 'Request timed out' : 'No response received'), {
           code: error.code,
-          cause: error,
+          cause: cause,
         });
       } else {
-        throw Object.assign(new Error(error.message), { cause: error });
+        throw Object.assign(new Error(error.message), { cause: cause });
       }
     }
   }
