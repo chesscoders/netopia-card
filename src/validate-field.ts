@@ -1,10 +1,10 @@
 /**
  * Validates a field with given constraints and type checks.
- * @param {*} field The field to be validated.
- * @param {string} name The name of the field, used for error messages.
- * @throws {Error} Throws an error if the field fails validation.
+ * @param field The field to be validated.
+ * @param name The name of the field, used for error messages.
+ * @throws Throws an error if the field fails validation.
  */
-function validateField(field, name = 'Value') {
+export function validateField<T>(field: T, name = 'Value'): asserts field is NonNullable<T> {
   if (field == null) {
     throw new Error(`${name} is required`);
   }
@@ -17,5 +17,3 @@ function validateField(field, name = 'Value') {
     throw new Error(`Invalid ${name}`);
   }
 }
-
-module.exports = validateField;

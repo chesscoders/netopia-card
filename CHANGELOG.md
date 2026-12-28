@@ -3,6 +3,70 @@
 All notable changes to this project are documented in this file. Releases before 2.2.0 are only
 recorded in the [commit history](https://github.com/chesscoders/netopia-card/commits/main).
 
+## [4.0.0] - 2026-12-28
+
+The package is written in TypeScript. Its named exports are the same.
+
+### Changed
+
+- **Breaking**: the published files are in `dist/`, so deep imports such as
+  `netopia-card/constants` no longer resolve. Import from `netopia-card`.
+- **Breaking**: a default import compiled by Babel, webpack or TypeScript
+  (`import netopia from 'netopia-card'`) is now `undefined`. Use the named imports the README
+  shows: `import { Netopia } from 'netopia-card'`.
+- **Breaking**: `setProductsData` sends `price` and `vat` as numbers and rejects what is not one.
+  `NaN` and `Infinity` used to reach NETOPIA as `null`, and a price from a form as a string.
+- **Breaking**: `expYear` must have four digits. 203 and 20300 used to be sent.
+- **Breaking**: `startPayment`, `verifyAuth` and `refund` reject with `Invalid response from NETOPIA`
+  when a 200 answer is not JSON, such as a maintenance page. They used to resolve with its text. The
+  payment may still exist, so reconcile it as you would a timeout.
+- **Breaking**: the `timeout` option must be a number. `NaN` and `null` used to mean no timeout.
+- A numeric `orderID`, `clientID` or `billing.phone` is sent as a string, as the spec declares it.
+- **Breaking** (types only): `startPayment`, `verifyAuth` and `refund` resolve with typed responses
+  instead of `any`. `payment.paymentURL` and `customerAction` are optional, since NETOPIA sends
+  them only with `error.code` `'101'` and `'100'`.
+- **Breaking** (types only): `Attributes` values and `req.body` are `unknown` instead of `any`,
+  and `Request` and `Response` are the Node.js types, so `Request` no longer declares `query` and
+  `params`.
+
+### Added
+
+- `netopia-card/browser` exports `collectBrowserInfo` alone, for frontends. Importing it from
+  `netopia-card` still works, but bundles `axios`, `dotenv` and the payment class with it.
+- Types for the responses (`StartResponse`, `OperationResponse`, `ResponsePayment`,
+  `ResponseError`, `CustomerAction`) and for the arguments that had no name (`NetopiaOptions`,
+  `RefundData`, `VerifyNotificationParams`).
+
+### Fixed
+
+- `rawTextBodyParser`, `captureRawBody` and `netopia.verifyNotification` accept an Express request.
+  Their types declared every header as a single string, so the request `@types/express` describes
+  was a compile error.
+- `rawTextBodyParser` reads the body when an Express 4 parser skipped the request. A global
+  `express.urlencoded()` leaves `req.body` as `{}` on JSON requests, which passed for a parsed body, so
+  genuine notifications were rejected with `Raw body is required`.
+- `rawTextBodyParser` no longer crashes the process when an earlier middleware called
+  `req.setEncoding`.
+- `netopia.verifyNotification` finds the `Verification-token` header in any letter case.
+- A frontend built with Vite can import `collectBrowserInfo`. The package read `process` as it
+  loaded, which stopped the whole page.
+- `setProductsData` reads products that are class instances with getters, instead of sending `{}`.
+
+### Security
+
+- `verifyNotification` rejects a `maxAgeSeconds` that is not a number. `NaN`, what
+  `Number(process.env.MISSING)` gives, switched the age check off without a sign.
+- `axios` is required at `^1.22.0`, the first release without GHSA-26pv-57r2-4g6r.
+
+## [3.1.1] - 2026-12-28
+
+### Security
+
+- A failed request no longer carries the card number, the security code and the API key. Since 3.0.0
+  the error held the axios error as `cause`, request included, so logging the error of a failed
+  `startPayment` logged them too. `cause` now holds `name`, `message`, `code` and the `response`
+  (`status`, `statusText`, `data`); `cause.config` and `cause.request` are gone.
+
 ## [3.1.0] - 2026-11-09
 
 ### Added

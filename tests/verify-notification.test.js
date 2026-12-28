@@ -208,6 +208,21 @@ describe('verifyNotification', () => {
     ).toEqual(NOTIFICATION);
   });
 
+  // `age > NaN` is false: Number(process.env.MISSING) would switch the check off unnoticed.
+  test.each([[NaN], ['abc'], [{}]])('rejects maxAgeSeconds %p', (maxAgeSeconds) => {
+    expect(() => verifyNotification({ ...notificationFor({ iat: 1 }), maxAgeSeconds })).toThrow(
+      'Invalid maxAgeSeconds'
+    );
+  });
+
+  test('accepts a token without iat when an age is asked for', () => {
+    expect(verifyNotification({ ...notificationFor(), maxAgeSeconds: 1 })).toEqual(NOTIFICATION);
+  });
+
+  test.each([[undefined], [null], [[]], [['']]])('rejects a token with aud %j', (aud) => {
+    expect(() => verifyNotification(notificationFor({ aud }))).toThrow('has no audience');
+  });
+
   test.each([
     ['not json at all', 'Notification body is not valid JSON'],
     ['null', 'Notification body is not an object'],
@@ -238,6 +253,7 @@ describe('verifyNotification', () => {
   test.each([
     ['no token', { token: undefined }, 'Verification token is required'],
     ['a token with two segments', { token: 'a.b' }, 'Invalid verification token'],
+    ['a token with four segments', { token: 'a.b.c.d' }, 'Invalid verification token'],
     ['no body', { rawBody: '' }, 'Raw body is required'],
     ['no POS signature', { posSignature: '' }, 'POS signature is required'],
     ['no public key', { publicKey: '' }, 'Public key is required'],
@@ -301,6 +317,24 @@ describe('Netopia.verifyNotification', () => {
     const req = { headers: { 'verification-token': token }, body: JSON.parse(rawBody) };
 
     expect(() => netopia().verifyNotification(req)).toThrow('Raw body is required');
+  });
+
+  test.each(['Verification-token', 'Verification-Token', 'VERIFICATION-TOKEN'])(
+    'reads the header spelled %s',
+    (name) => {
+      const { rawBody, token } = notificationFor();
+
+      expect(netopia().verifyNotification({ headers: { [name]: token }, rawBody })).toEqual(
+        NOTIFICATION
+      );
+    }
+  );
+
+  test('passes maxAgeSeconds on', () => {
+    const { rawBody, token } = notificationFor({ iat: 1 });
+    const req = { headers: { 'verification-token': token }, rawBody };
+
+    expect(() => netopia().verifyNotification(req, { maxAgeSeconds: 60 })).toThrow('is too old');
   });
 
   test('rejects a request without the header', () => {

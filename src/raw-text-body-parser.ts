@@ -1,7 +1,9 @@
+import type { NextFunction, Request, Response } from './http-types';
+
 const MAX_BODY_BYTES = 1024 * 1024;
 const RAW_CONTENT_TYPES = ['application/json', 'text/plain'];
 
-function httpError(message, status) {
+function httpError(message: string, status: number): Error {
   return Object.assign(new Error(message), { status: status, statusCode: status });
 }
 
@@ -23,27 +25,30 @@ function httpError(message, status) {
  * Bodies larger than 1 MB are rejected with a 413 and the connection is dropped: the
  * notification endpoint is reachable by anyone who learns its URL.
  *
- * @param {Request} req - The Express request object.
- * @param {Response} res - The Express response object.
- * @param {NextFunction} next - The next middleware function.
+ * @param req - The Express request object.
+ * @param res - The Express response object.
+ * @param next - The next middleware function.
  */
-function rawTextBodyParser(req, res, next) {
+export function rawTextBodyParser(req: Request, res: Response, next: NextFunction): void {
   const contentType = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
   const isRaw = !contentType || RAW_CONTENT_TYPES.includes(contentType);
+
+  // Express 4 parsers leave {} on a request they skip, with the body still unread.
+  const hasBody = Object.keys(Object(req.body)).length > 0;
 
   // Nothing left to read: another body parser drained the stream, or the client is gone.
   // req.complete is not part of this check - it means the message arrived, not that it
   // was consumed, and it is already true whenever an async middleware ran first.
-  if (!isRaw || req.body !== undefined || req.readableEnded || req.destroyed) {
+  if (!isRaw || hasBody || req.readableEnded || req.destroyed) {
     next();
     return;
   }
 
-  const chunks = [];
+  const chunks: Buffer[] = [];
   let bytes = 0;
   let done = false;
 
-  const finish = (error) => {
+  const finish = (error?: Error) => {
     if (done) {
       return;
     }
@@ -51,10 +56,13 @@ function rawTextBodyParser(req, res, next) {
     next(error);
   };
 
-  req.on('data', (chunk) => {
+  req.on('data', (data: Buffer | string) => {
     if (done) {
       return;
     }
+
+    // Strings when an earlier middleware called req.setEncoding.
+    const chunk = typeof data === 'string' ? Buffer.from(data, req.readableEncoding!) : data;
 
     // Buffers, not decoded strings: bytes are what the cap and the signature are about.
     bytes += chunk.length;
@@ -74,13 +82,12 @@ function rawTextBodyParser(req, res, next) {
     if (done) {
       return;
     }
-    req.rawBody = Buffer.concat(chunks);
-    req.body = req.rawBody.toString('utf8');
+    const rawBody = Buffer.concat(chunks);
+    req.rawBody = rawBody;
+    req.body = rawBody.toString('utf8');
     finish();
   });
   req.on('aborted', () => finish(httpError('Request aborted', 400)));
   req.on('close', () => finish(httpError('Request aborted', 400)));
   req.on('error', finish);
 }
-
-module.exports = rawTextBodyParser;
