@@ -51,6 +51,17 @@ describe('startPayment', () => {
     expect(netopia.sendRequest.mock.calls[0][2].order).not.toHaveProperty('products');
   });
 
+  test('sends numeric ids and phones as the strings the spec declares', async () => {
+    const netopia = stub();
+    const billing = { ...ORDER.billing, phone: 712345678 };
+
+    netopia.setOrderData({ ...ORDER, billing, orderID: 42, clientID: 7 });
+    await netopia.startPayment();
+
+    const { order } = netopia.sendRequest.mock.calls[0][2];
+    expect(order).toMatchObject({ orderID: '42', clientID: '7', billing: { phone: '712345678' } });
+  });
+
   test('sends two orders from two instances without mixing them', async () => {
     const [first, second] = [stub(), stub()];
 

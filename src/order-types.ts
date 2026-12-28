@@ -59,5 +59,5 @@ export type Order = {
   products?: Product[]; // Optional list of products included in the order.
   installments?: Installments; // Optional installment options for the order.
   data?: Attributes; // Optional additional attributes/data for the order.
-  clientID?: string | number; // Optional merchant-side client identifier.
+  clientID?: string; // Optional merchant-side client identifier.
 };

@@ -15,7 +15,10 @@ import type { OperationResponse, StartResponse } from './response-types';
 import { validateField } from './validate-field';
 import { verifyNotification } from './verify-notification';
 
-dotenv.config();
+// Frontends load this file along with collectBrowserInfo, and Vite gives them no `process`.
+if (typeof process !== 'undefined') {
+  dotenv.config();
+}
 
 /**
  * Configuration options for the Netopia instance.
@@ -33,13 +36,19 @@ export type NetopiaOptions = {
 };
 
 function toNumber(value: unknown, name: string): number {
-  const number = typeof value === 'boolean' || String(value).trim() === '' ? NaN : Number(value);
+  const isEmpty = typeof value === 'boolean' || String(value ?? '').trim() === '';
+  const number = isEmpty ? NaN : Number(value);
 
   if (!Number.isFinite(number)) {
     throw new Error(`Invalid ${name}`);
   }
 
   return number;
+}
+
+// The spec declares ids as strings, and a database often hands them over as numbers.
+function toText<T>(value: T): Exclude<T, number> | string {
+  return typeof value === 'number' ? String(value) : (value as Exclude<T, number>);
 }
 
 function toUrl(value: string, name: string): string {
@@ -103,7 +112,8 @@ export class Netopia {
     this.posSignature = posSignature;
     this.publicKey = publicKey;
     this.redirectUrl = redirectUrl;
-    this.timeout = timeout;
+    // axios reads NaN and null as no timeout at all.
+    this.timeout = toNumber(timeout, 'Timeout');
     this.config = { language };
     this.order = {};
     this.payment = {};
@@ -326,18 +336,19 @@ export class Netopia {
         email: orderData.billing?.email,
         firstName: orderData.billing?.firstName,
         lastName: orderData.billing?.lastName,
-        ...(hasPhone && { phone }),
+        ...(hasPhone && { phone: String(phone) }),
         postalCode: orderData.billing?.postalCode || '',
         state: orderData.billing?.state || '',
       },
       currency: orderData.currency || 'RON',
       dateTime: orderData.dateTime || new Date().toISOString(),
       description: orderData.description || '',
-      orderID: orderData.orderID,
+      orderID: toText(orderData.orderID),
       // Appended, not sorted in: moving the keys above would change the payload
       // of every caller that does not use these fields.
       ...(shipping != null && { shipping }),
-      ...pick(orderData, ['data', 'clientID']),
+      ...pick(orderData, ['data']),
+      clientID: toText(orderData.clientID),
     };
   }
 
@@ -395,6 +406,11 @@ export class Netopia {
         data: data,
         timeout: this.timeout,
       });
+
+      // A maintenance page or a cut off answer: axios hands over as text what is not JSON.
+      if (response.data === null || typeof response.data !== 'object') {
+        throw new Error('Invalid response from NETOPIA');
+      }
 
       return response.data;
     } catch (failure) {
@@ -497,11 +513,13 @@ export class Netopia {
     }
 
     const headers = req.headers ?? {};
+    // Node.js lowercases header names, serverless platforms and proxies may not.
+    const name = Object.keys(headers).find((key) => key.toLowerCase() === 'verification-token');
     const body = typeof req.body === 'string' || Buffer.isBuffer(req.body) ? req.body : undefined;
 
     // Cast, not checked: verifyNotification throws an error that names what is missing.
     return verifyNotification({
-      token: (headers['verification-token'] ?? headers['Verification-token']) as string,
+      token: headers[name ?? ''] as string,
       rawBody: (req.rawBody ?? body) as Buffer | string,
       posSignature: this.posSignature as string,
       publicKey: this.publicKey as string,

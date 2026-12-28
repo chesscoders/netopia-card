@@ -36,6 +36,16 @@ describe('new Netopia', () => {
     expect(new Netopia({ apiKey: 'option-key' }).apiKey).toBe('option-key');
   });
 
+  // Number(process.env.MISSING) is NaN, and axios would then wait for the gateway forever.
+  test.each([[NaN], [null], ['soon'], ['']])('rejects timeout %p', (timeout) => {
+    expect(() => new Netopia({ timeout })).toThrow('Invalid Timeout');
+  });
+
+  test('takes a timeout from the environment, and 0 as none', () => {
+    expect(new Netopia({ timeout: '5000' }).timeout).toBe(5000);
+    expect(new Netopia({ timeout: 0 }).timeout).toBe(0);
+  });
+
   // Only the exact word charges real cards.
   test.each([
     ['production', LIVE],

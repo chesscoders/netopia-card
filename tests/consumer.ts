@@ -2,6 +2,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { captureRawBody, Netopia, PaymentStatus, rawTextBodyParser } from '..';
 import type * as Types from '..';
+import { collectBrowserInfo } from 'netopia-card/browser';
+import type { BrowserInfo } from 'netopia-card/browser';
 
 // What @types/express declares, as far as this package is concerned.
 type ExpressRequest = IncomingMessage & { body: unknown; query: object; params: object };
@@ -11,6 +13,8 @@ type Verify = (req: IncomingMessage, res: ServerResponse, body: Buffer, encoding
 export const middleware: Handler = rawTextBodyParser;
 export const verify: Verify = captureRawBody;
 export const paid: 3 = PaymentStatus.PAID;
+
+export const browser = (): BrowserInfo => collectBrowserInfo(navigator, window);
 
 export async function pay(netopia: Netopia, order: Types.OrderData): Promise<string | undefined> {
   netopia.setOrderData({ ...order, billing: { ...order.billing, country: '642' } });

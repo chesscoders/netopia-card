@@ -132,7 +132,7 @@ Here's an example of how to integrate the form and payment handling logic using 
 import { useState } from 'react';
 import { Formik, Form, Field } from 'formik';
 import NetopiaRedirect from './NetopiaRedirect';
-import { collectBrowserInfo } from 'netopia-card';
+import { collectBrowserInfo } from 'netopia-card/browser';
 import { useMutation } from 'react-query';
 import axios from 'axios';
 

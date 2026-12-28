@@ -319,6 +319,17 @@ describe('Netopia.verifyNotification', () => {
     expect(() => netopia().verifyNotification(req)).toThrow('Raw body is required');
   });
 
+  test.each(['Verification-token', 'Verification-Token', 'VERIFICATION-TOKEN'])(
+    'reads the header spelled %s',
+    (name) => {
+      const { rawBody, token } = notificationFor();
+
+      expect(netopia().verifyNotification({ headers: { [name]: token }, rawBody })).toEqual(
+        NOTIFICATION
+      );
+    }
+  );
+
   test('passes maxAgeSeconds on', () => {
     const { rawBody, token } = notificationFor({ iat: 1 });
     const req = { headers: { 'verification-token': token }, rawBody };

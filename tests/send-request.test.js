@@ -57,6 +57,18 @@ describe('sendRequest', () => {
     await expect(netopia().sendRequest('https://example.com', 'POST', {})).rejects.toThrow(message);
   });
 
+  // axios resolves with the text it could not parse: a page, a cut off answer, nothing.
+  test.each([['<html>maintenance</html>'], ['{"payment":{'], [''], [null], [undefined]])(
+    'rejects the answer %j instead of handing it over as a payment',
+    async (data) => {
+      axios.mockResolvedValue({ data, status: 200 });
+
+      await expect(netopia().sendRequest('https://example.com', 'POST', {})).rejects.toThrow(
+        'Invalid response from NETOPIA'
+      );
+    }
+  );
+
   test('requires an API key before touching the network', async () => {
     await expect(
       new Netopia({ apiKey: '', sandbox: true }).sendRequest('https://example.com', 'POST', {})

@@ -118,6 +118,29 @@ describe('rawTextBodyParser', () => {
     expect(empty.calls[0]).toMatchObject({ error: undefined, body: '', rawBody: Buffer.alloc(0) });
   });
 
+  // What express.urlencoded() of Express 4 does to a JSON request before this route.
+  test('reads a body that an Express 4 parser skipped', async () => {
+    const { calls } = await post({
+      contentType: 'application/json',
+      body: NOTIFICATION,
+      before: (req) => {
+        req.body = {};
+      },
+    });
+
+    expect(calls[0].body).toBe(NOTIFICATION);
+  });
+
+  test.each(['utf8', 'hex'])('reads a stream already set to %s', async (encoding) => {
+    const { calls } = await post({
+      contentType: 'application/json',
+      body: '{"name":"Ștefan"}',
+      before: (req) => req.setEncoding(encoding),
+    });
+
+    expect(calls[0].rawBody).toEqual(Buffer.from('{"name":"Ștefan"}'));
+  });
+
   test('accepts a body of exactly 1 MB', async () => {
     const { status, calls } = await post({
       contentType: 'text/plain',
