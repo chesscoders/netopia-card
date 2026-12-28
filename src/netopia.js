@@ -1,36 +1,8 @@
 require('dotenv').config();
 const axios = require('axios');
-const {
-  CHARGEBACK_STATUSES,
-  ErrorCode,
-  FINAL_FAILURE_STATUSES,
-  PaymentStatus,
-  SETTLED_PAYMENT_STATUSES,
-} = require('./constants');
-const { pick, resolvePaymentAction, validateField, verifyNotification } = require('./functions');
-const { captureRawBody, rawTextBodyParser } = require('./middlewares');
-
-function collectBrowserInfo(navigator, window) {
-  return {
-    BROWSER_USER_AGENT: navigator.userAgent,
-    BROWSER_TZ: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    BROWSER_COLOR_DEPTH: window.screen.colorDepth,
-    BROWSER_JAVA_ENABLED: false,
-    BROWSER_LANGUAGE: navigator.language,
-    BROWSER_TZ_OFFSET: new Date().getTimezoneOffset(),
-    BROWSER_SCREEN_WIDTH: window.screen.width,
-    BROWSER_SCREEN_HEIGHT: window.screen.height,
-    BROWSER_PLUGINS: '',
-    MOBILE: /Mobi|Android/i.test(navigator.userAgent),
-    SCREEN_POINT: 'false',
-    SCREEN_PRINT:
-      `Current Resolution: ${window.screen.width}x${window.screen.height}, ` +
-      `Available Resolution: ${window.screen.availWidth}x${window.screen.availHeight}, ` +
-      `Color Depth: ${window.screen.colorDepth}, Device XDPI: undefined, Device YDPI: undefined`,
-    OS: '',
-    OS_VERSION: '',
-  };
-}
+const pick = require('./pick');
+const validateField = require('./validate-field');
+const verifyNotification = require('./verify-notification');
 
 function toNumber(value, name) {
   const number = typeof value === 'boolean' || String(value).trim() === '' ? NaN : Number(value);
@@ -65,13 +37,6 @@ function toCountryCode(value, name) {
   }
 
   return code;
-}
-
-// Only '00' means approved. '100' (3-D Secure required) and '101' (redirect to
-// payment.paymentURL) are normal outcomes, but the payment is not settled yet:
-// check error.code yourself rather than reading this as "payment succeeded".
-function isPaymentError(errorCode) {
-  return errorCode !== '00';
 }
 
 class Netopia {
@@ -526,19 +491,4 @@ class Netopia {
   }
 }
 
-// Listed one by one, not spread: a spread is invisible to cjs-module-lexer, so
-// `import { PaymentStatus } from 'netopia-card'` would throw in an ESM consumer.
-module.exports = {
-  captureRawBody,
-  CHARGEBACK_STATUSES,
-  collectBrowserInfo,
-  ErrorCode,
-  FINAL_FAILURE_STATUSES,
-  isPaymentError,
-  Netopia,
-  PaymentStatus,
-  rawTextBodyParser,
-  resolvePaymentAction,
-  SETTLED_PAYMENT_STATUSES,
-  verifyNotification,
-};
+module.exports = Netopia;

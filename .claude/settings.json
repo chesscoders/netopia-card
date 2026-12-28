@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push *--force*)",
+      "Bash(gh repo delete *)",
+      "Bash(npm unpublish *)",
+      "Read(//**/.env)",
+      "Read(//**/.env.test)",
+      "Read(//**/.env.development)",
+      "Read(//**/.env.production)",
+      "Read(//**/*.pem)"
+    ]
+  }
+}

@@ -2,7 +2,7 @@ const {
   CHARGEBACK_STATUSES,
   FINAL_FAILURE_STATUSES,
   SETTLED_PAYMENT_STATUSES,
-} = require('../constants/payment-status');
+} = require('./payment-status');
 
 /**
  * Decides what to do with an order that is waiting for a card payment, from the

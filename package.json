@@ -16,15 +16,11 @@
   },
   "license": "MIT",
   "author": "Mihai-Nicolae Dulgheru <mihai.dulgheru18@gmail.com>",
-  "main": "index.js",
-  "types": "index.d.ts",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
   "files": [
     "CHANGELOG.md",
-    "constants",
-    "functions",
-    "index.d.ts",
-    "index.js",
-    "middlewares"
+    "src"
   ],
   "scripts": {
     "lint": "eslint .",
