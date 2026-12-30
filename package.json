@@ -1,6 +1,6 @@
 {
   "name": "netopia-card",
-  "version": "4.0.1",
+  "version": "5.0.0",
   "description": "Improved Netopia card gateway library",
   "keywords": [
     "netopia",
@@ -43,7 +43,7 @@
   "scripts": {
     "build": "rm -rf dist && tsc",
     "prepack": "npm run build",
-    "prepublishOnly": "npm run lint && npm test",
+    "prepublishOnly": "node check-release.js && npm run lint && npm test",
     "lint": "eslint .",
     "test": "npm run build && jest"
   },
