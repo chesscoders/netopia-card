@@ -11,6 +11,7 @@
       "Read(//**/.env.development)",
       "Read(//**/.env.production)",
       "Read(//**/*.pem)"
-    ]
+    ],
+    "ask": ["Bash(npm publish*)", "Bash(npm version*)"]
   }
 }

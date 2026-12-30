@@ -73,3 +73,34 @@
 - Description: only a summary of what changed and why - one line, then a few bullets. No test
   logs, file-by-file lists or tool attribution.
 - Squash merge.
+
+## Releases
+
+### Version
+
+- Compare with the last version on npm, not with the last commit.
+- Major: code or setup that follows the README stops working after the update:
+  - a higher Node version in `engines`
+  - an export, option, environment variable or import path removed or renamed
+  - input that was accepted is now rejected
+  - a different default or return value, or a type that no longer compiles for callers
+  - something apps rely on is no longer done for them, such as loading `.env`
+- Minor: additions.
+- Patch: fixes, even when they change behavior nobody should rely on, such as a request that now
+  times out instead of waiting forever.
+- Unsure between two: ask.
+
+### Changelog
+
+- User-visible changes go under `## Unreleased` in the same PR.
+- Anything major goes under `### Breaking changes`, never under `### Changed`.
+
+### Publishing
+
+- Never run `npm version` or `npm publish`, or push a version tag, unless asked to.
+- Before changing the version, show the published version, the proposed one and the changes that
+  decide it, then wait for a yes.
+- Asked for a lower version than these rules give: name the breaking change and ask again.
+- Publish only from an up-to-date `main` with no uncommitted changes, then tag that commit `vX.Y.Z`.
+- Wrong version already published: release a patch that restores the old behavior, then a major.
+  Never unpublish.
