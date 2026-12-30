@@ -23,7 +23,7 @@ describe('package exports', () => {
     expect(Object.keys(netopiaCard).sort()).toEqual([...EXPORTS].sort());
   });
 
-  // The point of this entry: a frontend must not bundle axios, dotenv and the payment class.
+  // The point of this entry: a frontend must not bundle axios and the payment class.
   test('netopia-card/browser loads one function and no other file', () => {
     const script = `const entry = require('netopia-card/browser');
       console.log(Object.keys(entry).join(), Object.keys(require.cache).length);`;
@@ -36,7 +36,7 @@ describe('package exports', () => {
 
   // Vite: the bundle of a frontend that imports collectBrowserInfo has no `process`.
   test('loads without a process global', () => {
-    const script = `require('axios'); require('dotenv'); delete globalThis.process;
+    const script = `require('axios'); delete globalThis.process;
       require(${JSON.stringify(path.join(__dirname, '..'))});`;
     const cwd = path.join(__dirname, '..');
 
