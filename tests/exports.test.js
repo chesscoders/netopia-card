@@ -25,8 +25,9 @@ describe('package exports', () => {
 
   // The point of this entry: a frontend must not bundle axios and the payment class.
   test('netopia-card/browser loads one function and no other file', () => {
+    // One string: in a color terminal, console.log would color a number passed on its own.
     const script = `const entry = require('netopia-card/browser');
-      console.log(Object.keys(entry).join(), Object.keys(require.cache).length);`;
+      console.log(Object.keys(entry).join() + ' ' + Object.keys(require.cache).length);`;
     const cwd = path.join(__dirname, '..');
 
     const output = execFileSync(process.execPath, ['-e', script], { cwd, encoding: 'utf8' });
