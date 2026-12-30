@@ -3,6 +3,14 @@
 All notable changes to this project are documented in this file. Releases before 2.2.0 are only
 recorded in the [commit history](https://github.com/chesscoders/netopia-card/commits/main).
 
+## Unreleased
+
+### Breaking changes
+
+- The package no longer loads `.env`. Load it in your app before `new Netopia()`, for example with
+  `node --env-file=.env app.js`. Check `NODE_ENV` too: if only `.env` sets it to `production` and
+  nothing loads that file, payments go to the sandbox.
+
 ## 4.0.1 - 2026-12-28
 
 ### Breaking changes

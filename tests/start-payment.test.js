@@ -20,7 +20,7 @@ describe('Start payment', () => {
   let netopia;
 
   beforeEach(() => {
-    // The shipped .env.example sets this, and dotenv would leak it into the payload.
+    // Set in the shell, it would leak into the payload.
     delete process.env.NETOPIA_CANCEL_URL;
     axios.mockReset();
     axios.mockResolvedValue({ data: RESPONSE });

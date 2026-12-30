@@ -1,7 +1,7 @@
 const { Netopia } = require('..');
 
 // Opt-in: hits the real sandbox, so it needs valid credentials in the environment.
-//   NETOPIA_LIVE_TEST=1 npm test
+//   npm run build && NETOPIA_LIVE_TEST=1 node --env-file=.env node_modules/.bin/jest live
 const LIVE = process.env.NETOPIA_LIVE_TEST;
 const describeLive = LIVE && LIVE !== '0' && LIVE !== 'false' ? describe : describe.skip;
 
@@ -33,7 +33,8 @@ describeLive('Start payment against the sandbox', () => {
 });
 
 // Opt-in, and moves sandbox money: needs the ntpID of a payment already paid on sandbox.
-//   NETOPIA_LIVE_REFUND_NTPID=1309088 NETOPIA_LIVE_REFUND_AMOUNT=1 npx jest live
+//   NETOPIA_LIVE_REFUND_NTPID=1309088 NETOPIA_LIVE_REFUND_AMOUNT=1 \
+//     node --env-file=.env node_modules/.bin/jest live
 const REFUND_NTPID = process.env.NETOPIA_LIVE_REFUND_NTPID;
 const describeRefund = REFUND_NTPID ? describe : describe.skip;
 

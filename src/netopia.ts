@@ -1,6 +1,5 @@
 import axios from 'axios';
 import type { AxiosError } from 'axios';
-import dotenv from 'dotenv';
 import type { ShippingAddress } from './address-types';
 import type { BrowserData } from './collect-browser-info';
 import type { Request } from './http-types';
@@ -14,11 +13,6 @@ import type { RefundData, StartRequest, VerifyAuthData } from './request-types';
 import type { OperationResponse, StartResponse } from './response-types';
 import { validateField } from './validate-field';
 import { verifyNotification } from './verify-notification';
-
-// Frontends load this file along with collectBrowserInfo, and Vite gives them no `process`.
-if (typeof process !== 'undefined') {
-  dotenv.config();
-}
 
 /**
  * Configuration options for the Netopia instance.
